@@ -30,13 +30,18 @@ async function initializeDatabase() {
 }
 
 // CORS Configuration
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "http://localhost:5175",
+  "http://localhost:3000",
+  // Add your render.com frontend URL here (e.g., "https://your-frontend.onrender.com")
+  // "https://your-frontend.onrender.com",
+];
+
 app.use(
   cors({
-    origin: [
-      "http://localhost:5173",
-      "http://localhost:5174",
-      "http://localhost:5175",
-    ],
+    origin: process.env.NODE_ENV === "production" ? allowedOrigins : "*",
     credentials: true,
   }),
 );
@@ -53,11 +58,15 @@ import hardwareRoutes from "./routes/hardwareRoutes.js";
 app.use("/api/admin", adminRoutes);
 app.use("/api/public", publicRoutes);
 app.use("/api/hardware", hardwareRoutes);
-
+app.get("test",async(res,req)=>{
+  res.send({msg:"sucesss"})
+})
 // Start server
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, async () => {
-  console.log(`Server running on port ${PORT}`);
+const HOST = process.env.HOST || "0.0.0.0";
+
+app.listen(PORT, HOST, async () => {
+  console.log(`✅ Server running on http://${HOST}:${PORT}`);
   await initializeDatabase();
 });
 
